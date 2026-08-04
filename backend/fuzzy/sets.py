@@ -5,11 +5,29 @@ Conjuntos fuzzy e funções de pertinência.
  
 Cada função retorna um callable µ(x) → [0, 1].
 """
-import numpy
+import numpy as np
+import matplotlib.pyplot as plt
+
+class Entradas:   # Não sei que nome botar
+    """
+    Junta todas funções de pertinência de uma entrada
+    """
+    def __init__(self, sets:None | list=None):
+        if sets == []:
+            self.sets = None
+        else:
+            self.sets = sets
+
+    def plotar(self, show=True):
+        if self.sets != None:
+            for i in self.sets:
+                i.plot()
+            plt.show()
+                
 
 class FuzzySet:
     def __init__(self, universo, funcao_pertinencia, nome=""):
-        self.universo = numpy.array(universo)    # Domínio numérico onde o conjunto existe; usa numpy.array() para limitar a apenas um tipo de dado
+        self.universo = np.array(universo)    # Domínio numérico onde o conjunto existe; usa numpy.array() para limitar a apenas um tipo de dado
         self.funcao_pertinencia = funcao_pertinencia    # Função usada para calcular o grau de pertinência de um valor sobre esse conjunto
         self.nome = nome    # Nome (opcional) para o conjunto
 
@@ -17,10 +35,26 @@ class FuzzySet:
             self.funcao_pertinencia.show_self()
 
     def grau_pertinencia(self, x):
-        # Coloca o valor X na função de pertinência dada anteriormente; retorna µ(x) entre [0, 1]; o numpy.clip()
+        """
+        Coloca o valor X na função de pertinência dada anteriormente; retorna µ(x) entre [0, 1]; o numpy.clip()
+        """
         grau = self.funcao_pertinencia.calcular_grau(x) # grau recebe o grau de pertinencia de X dentro do conjunto a partir da função dada
         return grau
 
+    def plot(self, show=False):
+        """
+        Transforma os valores em um gráfico
+        """
+        valores_y = []
+        for x in self.universo:
+            valores_y.append(self.grau_pertinencia(x))
+
+        plt.plot(self.universo, valores_y, label=self.nome)
+        plt.ylim(-0.05, 1.05)   # Define os limites de vizualização do gráfico no eixo Y
+        plt.grid(True)  # Aplica um grid para melhor vizualização do gráfico
+        plt.legend()    # Aplica uma breve legenda usando o parâmetro <label> dado no plt.plot()
+        if show:
+            plt.show()  # Abre uma janela para vizualizar o gráfico
     
 
 class FuncaoTriangular:
@@ -34,7 +68,10 @@ class FuncaoTriangular:
         print(f'Pico: {self.pico}')
         print(f'Limite Superior: {self.limite_superior}')
 
-    def calcular_grau(self, x):     # retorna o grau de pertinência de X baseado na função
+    def calcular_grau(self, x):
+        """
+        Retorna o grau de pertinência de X baseado na função
+        """
         #caso 1: µ(x) = 0, se x <= limite_inferior
         #caso 2: µ(x) = (x - limite_inferior) / (pico - limite_inferior), se limite_inferior < x <= pico
         #caso 3: µ(x) = (limite_superior - x) / (limite_superior - pico), se pico < x < limite_superior
@@ -42,42 +79,16 @@ class FuncaoTriangular:
         
         #casos 1 e 4
         if (x <= self.limite_inferior) or (x >= self.limite_superior):
-            print('Caso 1 ou 4')
             return 0
         
         #caso 2
         if self.limite_inferior < x <= self.pico:
-            print('Caso 2')
             return (x - self.limite_inferior) / (self.pico - self.limite_inferior)
         
         #caso 3
         if self.pico < x < self.limite_superior:
-            print('Caso 3')
             return (self.limite_superior - x) / (self.limite_superior - self.pico)
-            
 
-''' descontinuado; estou criando uma classe pra função
-def funcao_triangular(x, pico, limite_inferior, limite_superior):
-    #caso 1: µ(x) = 0, se x <= limite_inferior
-    #caso 2: µ(x) = (x - limite_inferior) / (pico - limite_inferior), se limite_inferior < x <= pico
-    #caso 3: µ(x) = (limite_superior - x) / (limite_superior - pico), se pico < x < limite_superior
-    #caso 4: µ(x) = 0, se x >= limite_superior
-    
-    #casos 1 e 4
-    if (x <= limite_inferior) or (x >= limite_superior):
-        print('Caso 1 ou 4')
-        return 0
-    
-    #caso 2
-    if limite_inferior < x <= pico:
-        print('Caso 2')
-        return (x - limite_inferior) / (pico - limite_inferior)
-    
-    #caso 3
-    if pico < x < limite_superior:
-        print('Caso 3')
-        return (limite_superior - x) / (limite_superior - pico)
-'''
 
 def funcao_trapezoidal(x, limite_inferior, pico_inferior, pico_superior, limite_superior):
     """
@@ -129,28 +140,27 @@ def funcao_gaussiana(x, media, sigma):
     if sigma == 0:
         raise ValueError("O parâmetro 'sigma' (desvio padrão) não pode ser zero.")
 
-    return numpy.exp(-((x - media) ** 2) / (2 * sigma ** 2))
+    return np.exp(-((x - media) ** 2) / (2 * sigma ** 2))
 
 
+if __name__ == '__main__':
+    ## TESTES
 
-## TESTES
+    universo_temp = np.linspace(35, 45, 100)
 
-func_teste = FuncaoTriangular(38, 36, 40)   # cria um objeto de funcao triangular
-
-print(func_teste)   # printa o objeto
-#func_teste.show_self() # printa os parametros
-print(func_teste.calcular_grau(36.5))   # calcula o grau de pertinencia a partir de X
+    func_teste = FuncaoTriangular(38, 36, 40)   # cria um objeto de funcao triangular
+    func_teste2 = FuncaoTriangular(40, 38, 42)  # segundo teste, pico em 40
 
 
-print()
-fuzset_test = FuzzySet(100, func_teste, nome='teste')  # cria um FuzzySet pra testar
+    fuzset_test = FuzzySet(universo_temp, func_teste, nome='Febre')  # cria um FuzzySet pra testar
+    fuzset_test2 = FuzzySet(universo_temp, func_teste2, nome='Febre Alta')  # cria um FuzzySet pra testar
 
-fuzset_test.show_func()    # mostra os parametros da funcao dada
+    #   Por enquanto apenas Funcao Triangular
 
-print()
+    """     Essas duas linhas abrem janelas separadas de gráfico, um pra cada subconjunto
+    fuzset_test.plot(show=True)
+    fuzset_test2.plot(show=True)
+    """
 
-print(fuzset_test.grau_pertinencia(36.5))   # calcular o grau de pertinencia a partir de dada funcao
-
-#   Por enquanto apenas Funcao Triangular
-
-##
+    teste_sistema = Entradas(sets=[fuzset_test, fuzset_test2])
+    teste_sistema.plotar()  # abre uma janela com um gráfico que mostra todos subconjuntos do sistema
