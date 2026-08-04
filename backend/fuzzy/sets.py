@@ -12,17 +12,19 @@ class Entradas:   # Não sei que nome botar
     """
     Junta todas funções de pertinência de uma entrada
     """
-    def __init__(self, sets:None | list=None):
-        if sets == []:
-            self.sets = None
-        else:
-            self.sets = sets
+    def __init__(self, nome=''):
+        self.sets = []
+        self.nome = nome
 
     def plotar(self, show=True):
         if self.sets != None:
             for i in self.sets:
                 i.plot()
+            plt.title(self.nome)    # Titula o gráfico com o nome dado
             plt.show()
+
+    def adicionar_mf(self, mf:FuzzySet):
+        self.sets.append(mf)
                 
 
 class FuzzySet:
@@ -162,5 +164,7 @@ if __name__ == '__main__':
     fuzset_test2.plot(show=True)
     """
 
-    teste_sistema = Entradas(sets=[fuzset_test, fuzset_test2])
+    teste_sistema = Entradas(nome='Temperatura Corporal')
+    teste_sistema.adicionar_mf(fuzset_test)
+    teste_sistema.adicionar_mf(fuzset_test2)
     teste_sistema.plotar()  # abre uma janela com um gráfico que mostra todos subconjuntos do sistema
